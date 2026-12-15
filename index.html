@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RKD Mart — Buy, Sell & Monthly Listings</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 12px 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      opacity: 0.9;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-share {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    .btn-install {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    /* Fee Notice Banner */
+    .fee-banner {
+      margin: 12px 12px 0;
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .fee-banner strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    .btn-pay-link {
+      background: var(--warning-text);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Search & Filter */
+    .search-wrap {
+      padding: 12px 12px 6px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 12px 10px;
+      scrollbar-width: none;
+    }
+
+    .cat-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Main Container */
+    .container {
+      padding: 0 12px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 10px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Product Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .container, .fee-banner, .search-wrap, .cat-bar {
+        max-width: 960px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-img-wrap {
+      position: relative;
+      height: 142px;
+      background: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge-status {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .badge-active {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    .badge-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 5px;
+    }
+
+    .price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .prod-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .meta {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .card-actions {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-wa {
+      flex: 1;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .btn-view {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Forms & Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    textarea.form-control {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* Payment Account Cards */
+    .acct-card {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .acct-method {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--primary-dark);
+    }
+
+    .acct-num {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+
+    .acct-holder {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-copy {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Admin Lists */
+    .admin-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .admin-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .admin-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .btn-approve {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-delete {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 0;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary-dark);
+    }
+
+    .nav-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-logo">RKD</div>
+        <div>
+          <div class="brand-title">RKD Mart</div>
+          <div class="brand-sub">Buy &amp; Sell • Monthly Rs. 1,000 Ad Plan</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn-sm btn-share" onclick="shareAppLink()">Share</button>
+        <button class="btn-sm btn-install" onclick="openInstallHelp()">Install App</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Monthly Fee Notice Banner -->
+  <div class="fee-banner">
+    <div>
+      <strong>Monthly Ad Fee: Rs. 1,000 / Month</strong>
+      Har ad lagane ya live rakhne ke liye mahana <b>Rs. 1,000</b> fee account mein jama karwani hogi.
+    </div>
+    <button class="btn-pay-link" onclick="switchTab('fee')">Pay Fee</button>
+  </div>
+
+  <!-- TAB 1: MARKETPLACE -->
+  <section id="tab-market">
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="text" placeholder="Search products, mobile, bikes, shoes, city..." oninput="renderProducts()" />
+    </div>
+    <div class="cat-bar" id="categoryBar"></div>
+    <div class="container">
+      <div class="section-title">
+        <span>Active Marketplace Ads</span>
+        <span id="adCount" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+      <div class="grid" id="productGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ADD / SELL PRODUCT -->
+  <section id="tab-sell" class="hidden">
+    <div class="container" style="padding-top:12px;">
+      <div class="panel">
+        <div class="section-title" style="margin-top:0;">Post a Product Ad</div>
+        <p style="font-size:12.5px;color:var(--warning-text);background:var(--warning-bg);padding:8px 10px;border-radius:8px;margin-top:0;">
+          <b>Notice:</b> Har ad ki mahana fee <b id="sellFeeLabel">Rs. 1,000</b> hai. Pehle <b>Fee &amp; Account</b> tab se payment jama karein aur Transaction ID (TID) niche likhein.
+        </p>
+
+        <form id="sellForm" onsubmit="handleAddProduct(event)">
+          <div class="form-group">
+            <label>Product Title *</label>
+            <input id="pTitle" class="form-control" type="text" required placeholder="e.g. Samsung Galaxy A55 8/256" />
+          </div>
+
+          <div class="form-group">
+            <label>Price (PKR) *</label>
+            <input id="pPrice" class="form-control" type="number" min="1" required placeholder="e.g. 65000" />
+          </div>
+
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="pCategory" class="form-control">
+              <option value="Mobiles & Electronics">Mobiles &amp; Electronics</option>
+              <option value="Bikes & Vehicles">Bikes &amp; Vehicles</option>
+              <option value="Fashion & Shoes">Fashion &amp; Shoes</option>
+              <option value="Home & Furniture">Home &amp; Furniture</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>City / Area *</label>
+            <input id="pCity" class="form-control" type="text" required placeholder="e.g. Khudian Khas, Kasur" />
+          </div>
+
+          <div class="form-group">
+            <label>Seller WhatsApp Number *</label>
+            <input id="pPhone" class="form-control" type="tel" required placeholder="03XXXXXXXXX" />
+          </div>
+
+          <div class="form-group">
+            <label>Monthly Fee Transaction ID (TID) — Rs. 1,000</label>
+            <input id="pTid" class="form-control" type="text" placeholder="e.g. TXN-987654321 (Optional till verified)" />
+          </div>
+
+          <div class="form-group">
+            <label>Product Photo (Camera / Gallery)</label>
+            <input id="pPhoto" class="form-control" type="file" accept="image/*" onchange="previewProductPhoto(event)" />
+            <img id="pPhotoPreview" src="" alt="" style="display:none;width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:8px;" />
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="pDesc" class="form-control" placeholder="Condition, features, delivery details..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary">Submit Product Ad</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: FEE & PAYMENT ACCOUNTS -->
+  <section id="tab-fee" class="hidden">
+    <div class="container" style="padding-top:12px;">
+      <div class="panel">
+        <div class="section-title" style="margin-top:0;">Monthly Fee Payment Accounts</div>
+        <p style="font-size:13px;color:var(--muted);margin-top:0;">
+          Har ad ke liye <strong id="feeAmountText" style="color:var(--text);">Rs. 1,000 / Month</strong> fee kisi bhi niche diye gaye account mein bhejein aur receipt / TID submit karein:
+        </p>
+
+        <div id="paymentAccountsList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title" style="margin-top:0;">Submit Monthly Fee Proof</div>
+        <form id="feeProofForm" onsubmit="handleFeeProofSubmit(event)">
+          <div class="form-group">
+            <label>Seller Name *</label>
+            <input id="fSellerName" class="form-control" type="text" required placeholder="Apna naam likhein" />
+          </div>
+
+          <div class="form-group">
+            <label>Seller WhatsApp Number *</label>
+            <input id="fPhone" class="form-control" type="tel" required placeholder="03XXXXXXXXX" />
+          </div>
+
+          <div class="form-group">
+            <label>Product Title (Jis ad ki fee hai) *</label>
+            <input id="fProductTitle" class="form-control" type="text" required placeholder="Product ka naam" />
+          </div>
+
+          <div class="form-group">
+            <label>Payment Method &amp; Transaction ID (TID) *</label>
+            <input id="fTid" class="form-control" type="text" required placeholder="e.g. JazzCash TID 1234567890" />
+          </div>
+
+          <div class="form-group">
+            <label>Payment Screenshot (Optional)</label>
+            <input id="fReceipt" class="form-control" type="file" accept="image/*" />
+          </div>
+
+          <button type="submit" class="btn-primary">Save Fee Record</button>
+          <button type="button" class="btn-secondary" onclick="sendFeeProofOnWhatsApp()">Send Receipt on WhatsApp</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: OWNER / ADMIN PANEL -->
+  <section id="tab-admin" class="hidden">
+    <div class="container" style="padding-top:12px;">
+      <div id="adminLockBox" class="panel">
+        <div class="section-title" style="margin-top:0;">Owner Admin Login</div>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:0;">
+          Sirf malik ke liye: Payment accounts set karein, Rs. 1,000 monthly fee verify karein, aur ads approve ya delete karein. (Default PIN: <b>1234</b>)
+        </p>
+        <div class="form-group">
+          <label>Admin PIN</label>
+          <input id="adminPinInput" class="form-control" type="password" placeholder="Enter PIN (1234)" />
+        </div>
+        <button class="btn-primary" onclick="unlockAdmin()">Unlock Admin Panel</button>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <div class="panel">
+          <div class="section-title" style="margin-top:0;">
+            <span>Fee &amp; Account Settings</span>
+            <button class="btn-view" onclick="lockAdmin()">Lock</button>
+          </div>
+
+          <div class="form-group">
+            <label>Monthly Ad Fee Amount (PKR)</label>
+            <input id="cfgMonthlyFee" class="form-control" type="number" min="1" />
+          </div>
+
+          <div class="form-group">
+            <label>Admin WhatsApp Number (Receipts ke liye)</label>
+            <input id="cfgAdminWa" class="form-control" type="text" />
+          </div>
+
+          <div class="form-group">
+            <label>JazzCash Account (Number / Name)</label>
+            <input id="cfgJazzcash" class="form-control" type="text" />
+          </div>
+
+          <div class="form-group">
+            <label>EasyPaisa Account (Number / Name)</label>
+            <input id="cfgEasypaisa" class="form-control" type="text" />
+          </div>
+
+          <div class="form-group">
+            <label>Bank Account Details</label>
+            <input id="cfgBank" class="form-control" type="text" />
+          </div>
+
+          <button class="btn-primary" onclick="saveAdminSettings()">Save Account &amp; Fee Settings</button>
+        </div>
+
+        <div class="panel">
+          <div class="section-title" style="margin-top:0;">Monthly Fee Submissions (Rs. 1,000 / Month)</div>
+          <div id="adminFeeList"></div>
+        </div>
+
+        <div class="panel">
+          <div class="section-title" style="margin-top:0;">All Product Ads</div>
+          <div id="adminProductsList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product Detail Modal -->
+  <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this)closeDetailModal()">
+    <div class="modal-box" id="detailModalContent"></div>
+  </div>
+
+  <!-- Install / Share Modal -->
+  <div id="installModal" class="modal-backdrop" onclick="if(event.target===this)closeInstallModal()">
+    <div class="modal-box">
+      <div class="section-title" style="margin-top:0;">Install &amp; Share RKD Mart</div>
+      <p style="font-size:13px;line-height:1.5;color:var(--text);">
+        <b>1. Chrome / Android Home Screen:</b> Upar right side <b>3 dots (⋮)</b> par click karein aur <b>Add to Home screen</b> ya <b>Install app</b> dabayein.
+      </p>
+      <p style="font-size:13px;line-height:1.5;color:var(--text);">
+        <b>2. APK File Banane Ke Liye:</b> Is HTML code ko GitHub Pages par host karein aur <b>webintoapp.com</b> mein link paste kar ke <b>RKD Mart.apk</b> download karein, phir woh APK WhatsApp par share karein.
+      </p>
+      <button class="btn-primary" onclick="closeInstallModal()">Got It</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-market" onclick="switchTab('market')">
+      <span class="nav-icon">🛍️</span>
+      <span>Market</span>
+    </button>
+    <button class="nav-btn" id="nav-sell" onclick="switchTab('sell')">
+      <span class="nav-icon">➕</span>
+      <span>Sell Ad</span>
+    </button>
+    <button class="nav-btn" id="nav-fee" onclick="switchTab('fee')">
+      <span class="nav-icon">💳</span>
+      <span>Fee &amp; Acct</span>
+    </button>
+    <button class="nav-btn" id="nav-admin" onclick="switchTab('admin')">
+      <span class="nav-icon">🔐</span>
+      <span>Admin</span>
+    </button>
+  </nav>
+
+  <script>
+    const ADMIN_PIN = "1234";
+    const STORAGE_KEYS = {
+      settings: "rkd_mart_settings_v1",
+      products: "rkd_mart_products_v1",
+      fees: "rkd_mart_fees_v1"
+    };
+
+    const defaultSettings = {
+      monthlyFee: 1000,
+      adminWa: "923235589426",
+      jazzcash: "03235589426 — Javed Iqbal Rana",
+      easypaisa: "03005589426 — Javed Iqbal Rana",
+      bank: "HBL / Meezan A/C — Add Bank Title & IBAN in Admin"
+    };
+
+    const sampleProducts = [
+      {
+        id: "p1",
+        title: "iPhone 13 128GB PTA Approved",
+        price: 118000,
+        category: "Mobiles & Electronics",
+        city: "Kasur",
+        phone: "03235589426",
+        tid: "TXN-1001",
+        desc: "Clean condition, battery health 89%, box available.",
+        image: "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?auto=format&fit=crop&w=600&q=70",
+        status: "Active",
+        paidUntil: Date.now() + 25 * 24 * 60 * 60 * 1000
+      },
+      {
+        id: "p2",
+        title: "Honda CG 125 Model 2024",
+        price: 215000,
+        category: "Bikes & Vehicles",
+        city: "Khudian Khas",
+        phone: "03005589426",
+        tid: "TXN-1002",
+        desc: "First owner, smooth engine, complete documents ready.",
+        image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=600&q=70",
+        status: "Active",
+        paidUntil: Date.now() + 20 * 24 * 60 * 60 * 1000
+      }
+    ];
+
+    let settings = loadJSON(STORAGE_KEYS.settings, defaultSettings);
+    let products = loadJSON(STORAGE_KEYS.products, sampleProducts);
+    let fees = loadJSON(STORAGE_KEYS.fees, []);
+    let selectedCategory = "All";
+    let tempPhotoData = "";
+    let adminUnlocked = false;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveAll() {
+      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+      localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
+      localStorage.setItem(STORAGE_KEYS.fees, JSON.stringify(fees));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function formatPKR(num) {
+      return "Rs. " + Number(num || 0).toLocaleString("en-PK");
+    }
+
+    function switchTab(tabName) {
+      ["market", "sell", "fee", "admin"].forEach((t) => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName);
+        document.getElementById("nav-" + t).classList.toggle("active", t === tabName);
+      });
+      if (tabName === "fee") renderPaymentAccounts();
+      if (tabName === "admin" && adminUnlocked) renderAdminLists();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderCategories() {
+      const cats = ["All", "Mobiles & Electronics", "Bikes & Vehicles", "Fashion & Shoes", "Home & Furniture", "Other"];
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = cats.map((c) =>
+        `<button class="cat-chip ${selectedCategory === c ? "active" : ""}" onclick="selectCategory('${c.replace(/'/g, "\\'")}')">${c}</button>`
+      ).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const filtered = products.filter((p) => {
+        const matchCat = selectedCategory === "All" || p.category === selectedCategory;
+        const matchText = !q ||
+          p.title.toLowerCase().includes(q) ||
+          p.city.toLowerCase().includes(q) ||
+          (p.desc || "").toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      document.getElementById("adCount").textContent = `${filtered.length} Ads`;
+      document.getElementById("sellFeeLabel").textContent = `${formatPKR(settings.monthlyFee)} / Month`;
+      document.getElementById("feeAmountText").textContent = `${formatPKR(settings.monthlyFee)} / Month`;
+
+      const grid = document.getElementById("productGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--muted);">Koi product nahi mili.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((p) => {
+        const cleanPhone = (p.phone || "").replace(/\D/g, "");
+        const waPhone = cleanPhone.startsWith("0") ? "92" + cleanPhone.slice(1) : cleanPhone;
+        const waMsg = encodeURIComponent(`Assalam-o-Alaikum, main RKD Mart par "${p.title}" (${formatPKR(p.price)}) ke baray mein poochhna chahta hoon.`);
+        const isActive = p.status === "Active";
+        return `
+          <div class="card">
+            <div class="card-img-wrap" onclick="openDetailModal('${p.id}')">
+              <img src="${p.image || "https://via.placeholder.com/400x300?text=RKD+Mart"}" alt="${escapeHtml(p.title)}" />
+              <span class="badge-status ${isActive ? "badge-active" : "badge-pending"}">${isActive ? "Active" : "Fee Pending"}</span>
+            </div>
+            <div class="card-body">
+              <div class="price">${formatPKR(p.price)}</div>
+              <div class="prod-title">${escapeHtml(p.title)}</div>
+              <div class="meta">${escapeHtml(p.city)} • ${escapeHtml(p.category)}</div>
+              <div class="card-actions">
+                <a class="btn-wa" href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp</a>
+                <button class="btn-view" onclick="openDetailModal('${p.id}')">Details</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openDetailModal(id) {
+      const p = products.find((item) => item.id === id);
+      if (!p) return;
+      const cleanPhone = (p.phone || "").replace(/\D/g, "");
+      const waPhone = cleanPhone.startsWith("0") ? "92" + cleanPhone.slice(1) : cleanPhone;
+      const waMsg = encodeURIComponent(`Assalam-o-Alaikum, mujhe "${p.title}" (${formatPKR(p.price)}) kharidni hai.`);
+      document.getElementById("detailModalContent").innerHTML = `
+        <img src="${p.image || "https://via.placeholder.com/400x300?text=RKD+Mart"}" style="width:100%;height:210px;object-fit:cover;border-radius:12px;" />
+        <div style="margin-top:12px;font-size:18px;font-weight:800;color:var(--primary-dark);">${formatPKR(p.price)}</div>
+        <div style="font-size:16px;font-weight:800;margin:4px 0;">${escapeHtml(p.title)}</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+          City: <b>${escapeHtml(p.city)}</b> • Category: <b>${escapeHtml(p.category)}</b> • Status: <b>${p.status}</b>
+        </div>
+        <p style="font-size:13.5px;line-height:1.5;margin:0 0 12px;">${escapeHtml(p.desc || "No extra details provided.")}</p>
+        <div style="font-size:12.5px;margin-bottom:12px;">Seller Contact: <b>${escapeHtml(p.phone)}</b></div>
+        <div style="display:flex;gap:8px;">
+          <a class="btn-wa" style="padding:11px;font-size:13.5px;" href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" rel="noopener">Chat on WhatsApp</a>
+          <button class="btn-view" style="padding:11px 14px;" onclick="closeDetailModal()">Close</button>
+        </div>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailModal").classList.remove("open");
+    }
+
+    function previewProductPhoto(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        tempPhotoData = ev.target.result;
+        const img = document.getElementById("pPhotoPreview");
+        img.src = tempPhotoData;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAddProduct(e) {
+      e.preventDefault();
+      const newAd = {
+        id: "p_" + Date.now(),
+        title: document.getElementById("pTitle").value.trim(),
+        price: Number(document.getElementById("pPrice").value),
+        category: document.getElementById("pCategory").value,
+        city: document.getElementById("pCity").value.trim(),
+        phone: document.getElementById("pPhone").value.trim(),
+        tid: document.getElementById("pTid").value.trim(),
+        desc: document.getElementById("pDesc").value.trim(),
+        image: tempPhotoData || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=70",
+        status: "Pending Fee",
+        paidUntil: Date.now() + 30 * 24 * 60 * 60 * 1000
+      };
+
+      products.unshift(newAd);
+      saveAll();
+      e.target.reset();
+      tempPhotoData = "";
+      document.getElementById("pPhotoPreview").style.display = "none";
+      showToast(`Ad added! Monthly ${formatPKR(settings.monthlyFee)} fee submit karein.`);
+      renderProducts();
+      switchTab("fee");
+    }
+
+    function renderPaymentAccounts() {
+      const list = [
+        { label: "JazzCash", value: settings.jazzcash },
+        { label: "EasyPaisa", value: settings.easypaisa },
+        { label: "Bank Account", value: settings.bank }
+      ];
+      document.getElementById("paymentAccountsList").innerHTML = list.map((item) => `
+        <div class="acct-card">
+          <div>
+            <div class="acct-method">${escapeHtml(item.label)} • ${formatPKR(settings.monthlyFee)}/mo</div>
+            <div class="acct-num">${escapeHtml(item.value)}</div>
+            <div class="acct-holder">Monthly ad fee isi account mein bhejein</div>
+          </div>
+          <button class="btn-copy" onclick="copyText('${escapeHtml(item.value).replace(/'/g, "\\'")}')">Copy</button>
+        </div>
+      `).join("");
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast("Account detail copied!"));
+      } else {
+        showToast("Detail: " + txt);
+      }
+    }
+
+    function handleFeeProofSubmit(e) {
+      e.preventDefault();
+      const record = {
+        id: "f_" + Date.now(),
+        sellerName: document.getElementById("fSellerName").value.trim(),
+        phone: document.getElementById("fPhone").value.trim(),
+        productTitle: document.getElementById("fProductTitle").value.trim(),
+        tid: document.getElementById("fTid").value.trim(),
+        amount: settings.monthlyFee,
+        status: "Pending Verification",
+        date: new Date().toLocaleDateString()
+      };
+      fees.unshift(record);
+      saveAll();
+      e.target.reset();
+      showToast("Fee record save ho gaya! Admin approval ka intezar karein.");
+    }
+
+    function sendFeeProofOnWhatsApp() {
+      const name = document.getElementById("fSellerName").value.trim() || "Seller";
+      const phone = document.getElementById("fPhone").value.trim() || "";
+      const prod = document.getElementById("fProductTitle").value.trim() || "Product Ad";
+      const tid = document.getElementById("fTid").value.trim() || "Not Entered";
+      const msg = encodeURIComponent(
+        `Assalam-o-Alaikum RKD Mart Admin,\nMaine monthly fee (${formatPKR(settings.monthlyFee)}) bhej di hai.\nSeller: ${name}\nPhone: ${phone}\nProduct: ${prod}\nTID: ${tid}`
+      );
+      window.open(`https://wa.me/${settings.adminWa}?text=${msg}`, "_blank", "noopener");
+    }
+
+    function unlockAdmin() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin !== ADMIN_PIN) {
+        showToast("Galat Admin PIN!");
+        return;
+      }
+      adminUnlocked = true;
+      document.getElementById("adminLockBox").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.remove("hidden");
+
+      document.getElementById("cfgMonthlyFee").value = settings.monthlyFee;
+      document.getElementById("cfgAdminWa").value = settings.adminWa;
+      document.getElementById("cfgJazzcash").value = settings.jazzcash;
+      document.getElementById("cfgEasypaisa").value = settings.easypaisa;
+      document.getElementById("cfgBank").value = settings.bank;
+
+      renderAdminLists();
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminDashboard").classList.add("hidden");
+      document.getElementById("adminLockBox").classList.remove("hidden");
+    }
+
+    function saveAdminSettings() {
+      settings.monthlyFee = Number(document.getElementById("cfgMonthlyFee").value) || 1000;
+      settings.adminWa = (document.getElementById("cfgAdminWa").value || "").replace(/\D/g, "") || "923235589426";
+      settings.jazzcash = document.getElementById("cfgJazzcash").value.trim();
+      settings.easypaisa = document.getElementById("cfgEasypaisa").value.trim();
+      settings.bank = document.getElementById("cfgBank").value.trim();
+      saveAll();
+      renderProducts();
+      renderPaymentAccounts();
+      showToast("Fee & Account settings save ho gayi!");
+    }
+
+    function renderAdminLists() {
+      const feeBox = document.getElementById("adminFeeList");
+      if (!fees.length) {
+        feeBox.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">Abhi koi fee submission nahi hai.</div>`;
+      } else {
+        feeBox.innerHTML = fees.map((f) => `
+          <div class="admin-item">
+            <div class="admin-item-top">
+              <b>${escapeHtml(f.sellerName)} (${escapeHtml(f.phone)})</b>
+              <span class="badge-status ${f.status === "Paid (30 Days)" ? "badge-active" : "badge-pending"}">${escapeHtml(f.status)}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">
+              Ad: <b>${escapeHtml(f.productTitle)}</b> • Fee: <b>${formatPKR(f.amount)}</b> • TID: <b>${escapeHtml(f.tid)}</b>
+            </div>
+            <div class="admin-btns">
+              <button class="btn-approve" onclick="approveFee('${f.id}')">Mark Paid (30 Days)</button>
+              <button class="btn-delete" onclick="deleteFee('${f.id}')">Delete</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const prodBox = document.getElementById("adminProductsList");
+      prodBox.innerHTML = products.map((p) => `
+        <div class="admin-item">
+          <div class="admin-item-top">
+            <b>${escapeHtml(p.title)} (${formatPKR(p.price)})</b>
+            <span class="badge-status ${p.status === "Active" ? "badge-active" : "badge-pending"}">${escapeHtml(p.status)}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">Seller: ${escapeHtml(p.phone)} • ${escapeHtml(p.city)}</div>
+          <div class="admin-btns">
+            <button class="btn-approve" onclick="toggleAdStatus('${p.id}')">Toggle Active / Pending</button>
+            <button class="btn-delete" onclick="deleteProduct('${p.id}')">Delete Ad</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function approveFee(feeId) {
+      const f = fees.find((x) => x.id === feeId);
+      if (!f) return;
+      f.status = "Paid (30 Days)";
+      products.forEach((p) => {
+        if (p.title.toLowerCase() === f.productTitle.toLowerCase()) {
+          p.status = "Active";
+          p.paidUntil = Date.now() + 30 * 24 * 60 * 60 * 1000;
+        }
+      });
+      saveAll();
+      renderProducts();
+      renderAdminLists();
+      showToast("Monthly fee approved for 30 days!");
+    }
+
+    function deleteFee(feeId) {
+      fees = fees.filter((x) => x.id !== feeId);
+      saveAll();
+      renderAdminLists();
+    }
+
+    function toggleAdStatus(prodId) {
+      const p = products.find((x) => x.id === prodId);
+      if (!p) return;
+      p.status = p.status === "Active" ? "Pending Fee" : "Active";
+      saveAll();
+      renderProducts();
+      renderAdminLists();
+    }
+
+    function deleteProduct(prodId) {
+      products = products.filter((x) => x.id !== prodId);
+      saveAll();
+      renderProducts();
+      renderAdminLists();
+      showToast("Product ad deleted.");
+    }
+
+    function shareAppLink() {
+      const url = window.location.href;
+      const text = `RKD Mart App kholein aur apni products buy/sell karein: ${url}`;
+      if (navigator.share) {
+        navigator.share({ title: "RKD Mart", text, url }).catch(() => {});
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+      }
+    }
+
+    function openInstallHelp() {
+      document.getElementById("installModal").classList.add("open");
+    }
+
+    function closeInstallModal() {
+      document.getElementById("installModal").classList.remove("open");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Initial Render
+    renderCategories();
+    renderProducts();
+    renderPaymentAccounts();
+  </script>
+</body>
+</html>
